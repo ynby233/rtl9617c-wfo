@@ -1,0 +1,25 @@
+name: WFO source maintenance
+on:
+  schedule:
+    - cron: '7 18 * * *'
+  workflow_dispatch:
+    inputs:
+      preview:
+        description: Preview only
+        type: boolean
+        default: true
+permissions:
+  contents: write
+  pull-requests: read
+concurrency: wfo-sync
+jobs:
+  sync:
+    if: github.repository == 'ynby233/rtl9617c-wfo' && github.ref == 'refs/heads/ci'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with: {persist-credentials: false}
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIEW: ${{ inputs.preview || false }}
+        run: python3 sync.py
